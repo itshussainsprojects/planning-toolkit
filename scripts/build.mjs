@@ -1,0 +1,8 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const css=get('src/style.css');
+const core=get('src/core.mjs').replace(/^export /gm,'');
+const demo=get('src/demo.mjs').replace(/^export /gm,'');
+const app=get('src/app.mjs').replace(/^import .*;\r?\n/gm,'');
+const html=get('index.html').replace('<link rel="stylesheet" href="src/style.css">','<style>'+css+'</style>').replace('<script type="module" src="src/app.mjs"></script>','<script type="module">\n'+core+'\n'+demo+'\n'+app+'\n</script>');
+writeFileSync(new URL('../standalone.html',import.meta.url),html);

@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseXER, selectProject, audit, compare, toCSV} from '../src/core.mjs';
+import {demoXER, updatedDemoXER} from '../src/demo.mjs';
+test('parse demo tables',()=>{const d=parseXER(demoXER);assert.equal(d.activities.length,7);assert.equal(d.projects.length,1);assert.equal(d.relationships.length,6);});
+test('reject malformed XER',()=>assert.throws(()=>parseXER('hello'),/No TASK/));
+test('audit expected demo findings',()=>{const {summary:s}=audit(parseXER(demoXER));assert.equal(s.open,5);assert.equal(s.highFloat,1);assert.equal(s.highFloatRate,20);assert.equal(s.negativeFloat,1);assert.equal(s.mandatory,1);assert.equal(s.longDuration,1);assert.equal(s.missingPred,1);assert.equal(s.missingSucc,0);assert.equal(s.cycleBlocked,0);});
+test('threshold conversion',()=>{assert.equal(audit(parseXER(demoXER),{hoursPerDay:12}).summary.highFloat,0);});
+test('missing TASKPRED does not imply zero open ends',()=>{const d=parseXER(demoXER.split('%T\tTASKPRED')[0]);assert.equal(audit(d).summary.missingPred,null);});
+test('detect cycle and external endpoint',()=>{const d=parseXER(demoXER);d.relationships.push({pred_task_id:'7',task_id:'3',pred_type:'PR_FS'},{pred_task_id:'999',task_id:'6',pred_type:'PR_FS'});const r=audit(d);assert.equal(r.summary.cycleBlocked,4);assert.ok(r.linkIssues.some(x=>x.issue.includes('outside')));});
+test('comparison matches code, not internal ID',()=>{const a=parseXER(demoXER),b=parseXER(updatedDemoXER);b.activities.forEach(r=>r.task_id='new'+r.task_id);const rows=compare(a,b);assert.equal(rows.length,5);assert.ok(rows.some(r=>r.code==='A120'&&r.field==='Physical progress (%)'&&r.after===55));});
+test('added and removed activity',()=>{const a=parseXER(demoXER),b=parseXER(demoXER);b.activities.pop();b.activities.push({...b.activities[0],task_code:'NEW'});const rows=compare(a,b);assert.ok(rows.some(r=>r.change==='Added'));assert.ok(rows.some(r=>r.change==='Removed'));});
+test('duplicate codes rejected',()=>{const d=parseXER(demoXER);d.activities.push(d.activities[0]);assert.throws(()=>compare(d,d),/duplicate/);});
+test('project selection retains recorded external ties',()=>{const d=parseXER(demoXER);d.activities[0].proj_id='200';assert.equal(selectProject(d,'100').activities.length,6);assert.equal(selectProject(d,'100').relationships.length,6);});
+test('CSV quotes and guards formula-like text',()=>{const csv=toCSV([{x:'=1+1',y:'a,"b"'}],['x','y']);assert.ok(csv.includes('"\'=1+1"'));assert.ok(csv.includes('"a,""b"""'));});

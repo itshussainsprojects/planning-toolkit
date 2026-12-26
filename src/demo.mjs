@@ -1,0 +1,15 @@
+export const demoXER = [
+  'ERMHDR\t23.12\t2026-12-26\tDemo',
+  '%T\tPROJECT','%F\tproj_id\tproj_short_name','%R\t100\tDEMO-WATER',
+  '%T\tTASK','%F\ttask_id\tproj_id\ttask_code\ttask_name\ttask_type\tstatus_code\tremain_drtn_hr_cnt\ttotal_float_hr_cnt\tphys_complete_pct\tcstr_type\ttarget_start_date\ttarget_end_date',
+  '%R\t1\t100\tM100\tNotice to proceed\tTT_MILE\tTK_COMPLETE\t0\t0\t100\t\t2026-12-01\t2026-12-01',
+  '%R\t2\t100\tA110\tSurvey and setting out\tTT_Task\tTK_COMPLETE\t0\t0\t100\t\t2026-12-02\t2026-12-05',
+  '%R\t3\t100\tA120\tExcavate trench\tTT_Task\tTK_Active\t240\t0\t35\t\t2026-12-06\t2027-01-25',
+  '%R\t4\t100\tA130\tInstall water pipeline\tTT_Task\tTK_NotStart\t400\t-16\t0\tCS_MFO\t2027-01-26\t2027-03-10',
+  '%R\t5\t100\tA140\tTesting and commissioning\tTT_Task\tTK_NotStart\t64\t0\t0\t\t2027-03-11\t2027-03-20',
+  '%R\t6\t100\tA150\tPrepare handover documents\tTT_Task\tTK_NotStart\t40\t480\t0\t\t2027-03-05\t2027-03-20',
+  '%R\t7\t100\tM190\tProject completion\tTT_FinMile\tTK_NotStart\t0\t0\t0\t\t2027-03-21\t2027-03-21',
+  '%T\tTASKPRED','%F\ttask_id\tpred_task_id\tpred_type\tlag_hr_cnt',
+  '%R\t2\t1\tPR_FS\t0','%R\t3\t2\tPR_FS\t0','%R\t4\t3\tPR_FS\t0','%R\t5\t4\tPR_FS\t0','%R\t7\t5\tPR_FS\t0','%R\t7\t6\tPR_FS\t0','%E'
+].join('\n');
+export const updatedDemoXER = demoXER.replace('240\t0\t35','176\t0\t55').replace('400\t-16\t0','400\t-8\t0').replace('2027-01-26\t2027-03-10','2027-01-20\t2027-03-15');
